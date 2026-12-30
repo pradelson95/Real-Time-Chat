@@ -2,6 +2,24 @@
 
 Aplicação web de chat privado por departamentos, com backend desenvolvido em FastAPI e frontend em React.
 
+## Prévia do sistema
+
+| Visão geral da administração | Gestão da equipe |
+| --- | --- |
+| ![Resumo operacional](<./preview/paneles del admin.png>) | ![Administração de equipes](<./preview/adminstracion de equipos.png>) |
+
+| Relatório geral | Chat interno |
+| --- | --- |
+| ![Relatório geral](<./preview/reporte general.png>) | ![Conversa com administrador](<./preview/chat con admin.png>) |
+
+| Prévia 1 | Prévia 2 |
+| --- | --- |
+| ![Prévia do painel](<./preview/Captura de pantalla 2026-12-29 205443.png>) | ![Prévia da equipe](<./preview/Captura de pantalla 2026-12-29 205406.png>) |
+
+| Prévia 3 | Prévia 4 |
+| --- | --- |
+| ![Prévia operacional](<./preview/Captura de pantalla 2026-12-29 205320.png>) | ![Prévia administrativa](<./preview/Captura de pantalla 2026-12-29 205232.png>) |
+
 ## Arquitetura
 
 - `backend/app/api`: rotas HTTP e composição dos endpoints.
