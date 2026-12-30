@@ -1,61 +1,74 @@
-# Chat privado en tiempo real
-Aplicación web de chat privado por departamentos, con backend FastAPI y frontend en HTML, CSS y JavaScript sin framework.
+# Chat privado em tempo real
 
-## Arquitectura inicial
+Aplicação web de chat privado por departamentos, com backend desenvolvido em FastAPI e frontend em React.
 
-- `backend/app/api`: rutas HTTP y composición de endpoints.
-- `backend/app/core`: configuración y seguridad transversal.
-- `backend/app/db`: conexión, sesiones y migraciones de base de datos.
+## Arquitetura
+
+- `backend/app/api`: rotas HTTP e composição dos endpoints.
+- `backend/app/core`: configuração e segurança transversal.
+- `backend/app/db`: conexão, sessões e inicialização do banco de dados.
 - `backend/app/models`: entidades persistidas.
-- `backend/app/schemas`: contratos de entrada y salida.
-- `backend/app/repositories`: acceso a datos.
-- `backend/app/services`: reglas de negocio.
-- `backend/app/websockets`: conexiones, eventos y mensajería en tiempo real.
-- `backend/tests`: pruebas con Pytest.
-- `frontend`: interfaz estática y sus recursos.
+- `backend/app/schemas`: contratos de entrada e saída.
+- `backend/app/repositories`: acesso a dados.
+- `backend/app/services`: regras de negócio.
+- `backend/app/websockets`: conexões, eventos e mensagens em tempo real.
+- `backend/tests`: testes automatizados com Pytest.
+- `frontend`: interface React, componentes e recursos visuais.
 
-El backend implementa modelos relacionales, roles agente/administrador, sesiones JWT revocables, disponibilidad, cola FIFO, transferencia, historial, auditoría, panel administrativo, métricas CSAT y chat WebSocket. El frontend incluye solicitud, acceso/registro, espera, conversación privada, encuesta posterior al chat, historial, administración y una página de métricas.
+O backend implementa modelos relacionais, funções de agente e administrador, sessões JWT revogáveis, disponibilidade, fila FIFO, transferências, histórico, auditoria, painel administrativo, métricas CSAT, relatório geral e chat WebSocket. O frontend inclui solicitação de atendimento, acesso e registro, espera, conversa privada, mensagens internas entre funcionários, pesquisa de satisfação, histórico, administração, configuração e relatórios.
 
-## Contrato esperado del frontend
+## Contratos da API
 
-- `GET /api/v1/departments/{slug}/availability`: devuelve `available_count` y `busy_count`.
-- `POST /api/v1/conversations`: recibe `department`, `full_name` y `reason`; devuelve `conversation_id`, `participant_token` y `agent.full_name`. Responde `409` si no queda nadie disponible.
-- `POST /api/v1/auth/register`: recibe `full_name`, `email`, `department` y `password`.
-- `POST /api/v1/auth/login`: devuelve `access_token` y `user` con nombre, departamento y disponibilidad.
-- `POST /api/v1/auth/refresh` y `POST /api/v1/auth/logout`: rotan refresh tokens y revocan sesiones.
-- `PATCH /api/v1/users/me/availability`: recibe `status` (`available` o `busy`).
-- `GET /api/v1/conversations/active` y `GET /api/v1/conversations/history`: restauran conversación/historial del agente.
-- `POST /api/v1/conversations/{id}/close`, `/reject` y `/transfer`: finalizan, rechazan/reencolan o transfieren a otro agente disponible del departamento.
-- `POST /api/v1/conversations/{id}/feedback`: registra una encuesta de 1 a 5 estrellas y comentario opcional; el token de participante se envía en `X-Participant-Token` y cada conversación admite una respuesta.
-- `GET /api/v1/conversations/history/requester` y `X-Participant-Token`: historial privado del solicitante.
-- `GET /api/v1/admin/overview`, `/users`, `/queue`, `/conversations`, `/departments`, `/audit`: dashboard y mantenimiento requieren rol admin.
-- `GET /api/v1/admin/metrics`: resumen CSAT (4–5 positivas, 3 neutral, 1–2 negativas), comentarios asociados a su agente y tiempo promedio hasta la primera respuesta por departamento.
-- `GET /api/v1/admin/alerts`: consulta pausas excedidas; el supervisor recibe avisos emergentes en cualquier página del panel mientras permanezca autenticado.
-- `WS /api/v1/ws/agents`: autentica con un primer mensaje JSON `{"type":"authenticate","token":"<JWT>"}` y publica `conversation_assigned`.
-- `WS /api/v1/ws/queue/{id}`: actualiza posición, informa asignación o acepta `cancel_queue` con token de participante.
-- `WS /api/v1/ws/conversations/{id}`: autentica con JWT del agente o token de participante; usa eventos `message`, `typing`, `read`, `presence` y `conversation_closed`.
+- `GET /api/v1/departments/{slug}/availability`: retorna a quantidade de agentes disponíveis e ocupados.
+- `POST /api/v1/conversations`: recebe `department`, `full_name` e `reason`; retorna `conversation_id`, `participant_token` e o agente atribuído.
+- `POST /api/v1/auth/register`: recebe `full_name`, `email`, `department` e `password`.
+- `POST /api/v1/auth/login`: retorna `access_token`, `refresh_token` e os dados do usuário.
+- `POST /api/v1/auth/refresh` e `POST /api/v1/auth/logout`: renovam ou revogam as sessões.
+- `PATCH /api/v1/users/me/availability`: altera o estado de disponibilidade do usuário.
+- `GET /api/v1/conversations/active` e `GET /api/v1/conversations/history`: retornam conversa ativa e histórico.
+- `POST /api/v1/conversations/{id}/close`, `/reject` e `/transfer`: finalizam, devolvem à fila ou transferem um atendimento.
+- `POST /api/v1/conversations/{id}/feedback`: registra uma avaliação de 1 a 5 estrelas e um comentário opcional.
+- `GET /api/v1/conversations/history/requester`: retorna o histórico privado do solicitante.
+- `GET /api/v1/admin/overview`, `/users`, `/queue`, `/conversations`, `/departments` e `/audit`: dados administrativos.
+- `GET /api/v1/admin/metrics`: retorna resumo CSAT, respostas e tempo médio da primeira resposta.
+- `GET /api/v1/admin/report`: gera o relatório geral por período.
+- `GET /api/v1/admin/alerts`: retorna alertas de fila e pausas excedidas.
+- `GET /api/v1/users/directory`: retorna os funcionários ativos disponíveis para chat interno.
+- `POST /api/v1/conversations/direct/{target_user_id}`: inicia ou obtém uma conversa privada entre funcionários.
+- `GET /api/v1/conversations/direct`: lista os chats internos e suas mensagens não lidas.
+- `WS /api/v1/ws/agents`: autentica o usuário e recebe atribuições e mensagens internas.
+- `WS /api/v1/ws/queue/{id}`: atualiza a posição na fila e informa a atribuição.
+- `WS /api/v1/ws/conversations/{id}`: usa os eventos `message`, `typing`, `read`, `presence` e `conversation_closed`.
+- `WS /api/v1/ws/direct/{conversation_id}`: mantém mensagens privadas entre funcionários em tempo real.
 
-La selección de agentes usa bloqueos de fila `SKIP LOCKED` en PostgreSQL para evitar dobles asignaciones. SQLite y los rate limits se dejan para desarrollo de un solo proceso; el gestor WebSocket también vive en memoria. En despliegue multiinstancia hacen falta Redis para rate limiting/pub-sub y configuración de Alembic. La creación del administrador inicial es opcional y requiere `BOOTSTRAP_ADMIN_EMAIL` y `BOOTSTRAP_ADMIN_PASSWORD` en `.env`; cambia las credenciales de ejemplo antes de iniciar el servicio.
+A seleção de agentes utiliza bloqueios de linha `SKIP LOCKED` no PostgreSQL para evitar atribuições duplicadas. SQLite e os limites de requisições foram configurados para desenvolvimento em um único processo. Para ambientes com múltiplas instâncias são necessários Redis para cache, limitação de requisições e publicação WebSocket, além da configuração adequada do Alembic.
 
-## Fases de implementación
+A criação do administrador inicial é opcional e utiliza `BOOTSTRAP_ADMIN_EMAIL` e `BOOTSTRAP_ADMIN_PASSWORD` no arquivo `.env`.
 
-1. Arquitectura y estructura del proyecto: completada.
-2. Diseño de base de datos: completado con usuarios, departamentos, disponibilidad, conversaciones y mensajes.
-3. Autenticación JWT: registro, login, hash Argon2, refresh rotativo y revocación completados.
-4. Usuarios y departamentos: roles agente/admin, departamento obligatorio y departamentos administrables completados.
-5. Disponibilidad: Disponible/Ocupado/Ausente, conteos y exclusión de no disponibles completados.
-6. Formulario y búsqueda de agentes: conteos y selección aleatoria completados.
-7. Conversaciones: asignación, cola FIFO, rechazo, transferencia e historial implementados.
-8. WebSockets: mensajes, notificaciones, presencia, lectura y escritura implementados.
-9. Panel administrativo: presencia, métricas, chats, cola, usuarios, departamentos y auditoría implementados.
-10. Seguridad: permisos por rol, expiración/renovación/revocación JWT y límites HTTP implementados.
-11. Pruebas con Pytest: cobertura HTTP y WebSocket escrita; falta ejecución de validación runtime.
+## Funcionalidades implementadas
 
-## Desarrollo local
+1. Arquitetura do backend e do frontend.
+2. Banco de dados com usuários, departamentos, disponibilidade, conversas e mensagens.
+3. Registro, login, hash Argon2, atualização e revogação de tokens JWT.
+4. Funções de agente e administrador.
+5. Disponibilidade: disponível, ocupado, ausente, almoço e descanso.
+6. Fila FIFO e atribuição automática de atendimentos.
+7. Finalização, rejeição e transferência de conversas.
+8. Mensagens em tempo real por WebSocket.
+9. Histórico de atendimentos e conversas internas.
+10. Pesquisa de satisfação e comentários dos clientes.
+11. Painel administrativo e atividade auditada.
+12. Relatório geral com filtros por período.
+13. Diretório de funcionários e chats internos individuais.
+14. Contadores de mensagens não lidas e alertas visuais.
+15. Segurança por função, revogação de sessões e limites HTTP.
+16. Testes HTTP e WebSocket escritos com Pytest.
 
-Requiere Python 3.11 o posterior. Crea un entorno virtual, instala el proyecto en modo editable y copia `.env.example` a `.env`.
+## Desenvolvimento local
 
-Antes del primer inicio, configura `BOOTSTRAP_ADMIN_EMAIL` y una contraseña segura en `.env` para crear la cuenta administradora inicial. El registro público crea cuentas con rol de agente; solo una cuenta administradora puede promover otras cuentas.
+Requer Python 3.11 ou posterior. Crie um ambiente virtual, instale o projeto em modo editável e copie `.env.example` para `.env`.
+
+Antes do primeiro início, configure `BOOTSTRAP_ADMIN_EMAIL` e uma senha segura em `.env`. O registro público cria contas com a função de agente; somente uma conta administradora pode promover outras contas.
 
 ```powershell
 py -m venv .venv
@@ -64,7 +77,7 @@ python -m pip install -e ".[dev]"
 uvicorn app.main:app --reload --app-dir backend
 ```
 
-En otra terminal, inicia el frontend React con Vite:
+Em outro terminal, inicie o frontend React com Vite:
 
 ```powershell
 cd frontend
@@ -72,11 +85,13 @@ npm install
 npm run dev
 ```
 
-Abre `http://127.0.0.1:5173`. Vite reenvía `/api` y WebSocket al backend local en el puerto `8001`; si el backend usa otro puerto, define `VITE_BACKEND_URL` antes de iniciar Vite.
+Abra `http://127.0.0.1:5173`. O Vite encaminha `/api` e WebSocket para o backend em `127.0.0.1:8001`. Se o backend utilizar outra porta, defina `VITE_BACKEND_URL` antes de iniciar o frontend.
 
-La base local se crea y siembra al iniciar; la documentación interactiva de FastAPI estará disponible en `/docs`. Para producción configura PostgreSQL y una `SECRET_KEY` aleatoria de al menos 32 caracteres.
+O banco local é criado e preenchido automaticamente na inicialização. A documentação interativa do FastAPI estará disponível em `/docs`.
 
-Ejecuta las pruebas desde la raíz del proyecto:
+Para produção, configure PostgreSQL, uma `SECRET_KEY` aleatória com pelo menos 32 caracteres e variáveis de ambiente adequadas.
+
+Execute os testes a partir da raiz do projeto:
 
 ```powershell
 python -m pytest -q
