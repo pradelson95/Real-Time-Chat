@@ -2,6 +2,8 @@
 
 Aplicação web de chat privado por departamentos, com backend desenvolvido em FastAPI e frontend em React.
 
+> **Licença:** este projeto está protegido por licença proprietária. É proibido copiar, modificar, distribuir ou utilizar o software sem autorização prévia e por escrito do titular. Consulte o arquivo [LICENSE](./LICENSE).
+
 ## Prévia do sistema
 
 | Visão geral da administração | Gestão da equipe |
